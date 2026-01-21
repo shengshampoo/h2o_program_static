@@ -1,0 +1,49 @@
+name: Docker Image CI - X86_64/AARCH64 for Alpine/Chimera Linux to continuous tags
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - 'continuous'
+  pull_request:
+    branches: [ "main" ]
+  # run it manually
+  workflow_dispatch:    
+  schedule:
+    - cron: "48 7 * * *"  
+    - cron: "52 19 * * *"  
+
+jobs:
+
+  build:
+    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        dockeros: [alpine]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build the Docker image
+      run: docker build -f Dockerfile-${{ matrix.dockeros }} --tag builder .
+
+    - name: build static program with alpine linux docker 
+      run: |
+        docker run --cidfile=builder.cid builder true
+        docker cp "$(cat builder.cid):work/artifact/." .
+
+    - name: Upload static program
+      uses: actions/upload-artifact@v4
+      with:
+        name: h2o-${{ matrix.dockeros }}-${{ matrix.os }}
+        path: ./*.tar.xz
+
+    - name: Upload binaries to release
+      uses: svenstaro/upload-release-action@v2
+      with:
+        file: ./h2omm.tar.xz
+        asset_name: h2omm-${{ matrix.dockeros }}-${{ runner.os }}-${{ runner.arch }}.tar.xz
+        tag: refs/tags/continuous
+        overwrite: true
+        body: "fully static h2o binary using alpine/chimera linux docker containers"        
