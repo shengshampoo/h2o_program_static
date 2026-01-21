@@ -33,12 +33,6 @@ jobs:
         docker run --cidfile=builder.cid builder true
         docker cp "$(cat builder.cid):work/artifact/." .
 
-    - name: Upload static program
-      uses: actions/upload-artifact@v4
-      with:
-        name: h2o-${{ matrix.dockeros }}-${{ matrix.os }}
-        path: ./*.tar.xz
-
     - name: Upload binaries to release
       uses: svenstaro/upload-release-action@v2
       with:
