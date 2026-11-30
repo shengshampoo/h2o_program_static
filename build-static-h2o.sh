@@ -34,7 +34,7 @@ git clone https://github.com/h2o/h2o.git
 cd h2o
 mkdir build
 cd build
-cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local/h2omm -DWITH_MRUBY=on -DCMAKE_EXE_LINKER_FLAGS="-static --static -no-pie -s"
+cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local/h2omm -DWITH_MRUBY=on -DCMAKE_EXE_LINKER_FLAGS="-static --static -no-pie -s -lbrotlienc -lbrotlidec -lbrotlicommon"
 sed -i 's/libcrypto.so/libcrypto.a/g' build.ninja
 sed -i 's/libssl.so/libssl.a/g' build.ninja
 sed -i 's/libz.so/libz.a/g' build.ninja
